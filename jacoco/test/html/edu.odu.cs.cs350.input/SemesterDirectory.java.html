@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -22,11 +23,11 @@ public class SemesterDirectory {
     private static final String DATES_FILE = &quot;dates.txt&quot;;
 
     /** A date written as YYYY-MM-DD. **/
-<span class="fc" id="L25">    private static final Pattern DATE = Pattern.compile(&quot;\\d{4}-\\d{2}-\\d{2}&quot;);</span>
+<span class="fc" id="L26">    private static final Pattern DATE = Pattern.compile(&quot;\\d{4}-\\d{2}-\\d{2}&quot;);</span>
 
     /** A snapshot file name: YYYY-MM-DD.csv. **/
-<span class="fc" id="L28">    private static final Pattern SNAPSHOT_NAME =</span>
-<span class="fc" id="L29">            Pattern.compile(&quot;(\\d{4}-\\d{2}-\\d{2})\\.csv&quot;);</span>
+<span class="fc" id="L29">    private static final Pattern SNAPSHOT_NAME =</span>
+<span class="fc" id="L30">            Pattern.compile(&quot;(\\d{4}-\\d{2}-\\d{2})\\.csv&quot;);</span>
 
     /** Fewest snapshots a semester needs after the date rules are applied. **/
     private static final int MIN_SNAPSHOTS = 2;
@@ -34,14 +35,29 @@ public class SemesterDirectory {
     /** Location of the semester directory. **/
     private final Path directory;
 
+    /** Last date of snapshots to examine; LocalDate.MAX if there is no cutoff. **/
+    private final LocalDate cutoffDate;
+
     /**
-     * Creates a view of a semester directory.
+     * Creates a view of a semester directory that uses all of its snapshots.
      *
      * @param directory path to the semester directory
      **/
-<span class="fc" id="L42">    public SemesterDirectory(Path directory) {</span>
-<span class="fc" id="L43">        this.directory = directory;</span>
-<span class="fc" id="L44">    }</span>
+    public SemesterDirectory(Path directory) {
+<span class="fc" id="L47">        this(directory, Optional.empty());</span>
+<span class="fc" id="L48">    }</span>
+
+    /**
+     * Creates a view of a semester directory that ignores snapshots taken
+     * after a cutoff date.
+     *
+     * @param directory path to the semester directory
+     * @param cutoff last date of snapshots to examine, or empty for no cutoff
+     **/
+<span class="fc" id="L57">    public SemesterDirectory(Path directory, Optional&lt;LocalDate&gt; cutoff) {</span>
+<span class="fc" id="L58">        this.directory = directory;</span>
+<span class="fc" id="L59">        this.cutoffDate = cutoff.orElse(LocalDate.MAX);</span>
+<span class="fc" id="L60">    }</span>
 
     /**
      * Returns the semester code, which is the directory's name.
@@ -49,7 +65,7 @@ public class SemesterDirectory {
      * @return the six-digit semester code
      **/
     public String getSemesterCode() {
-<span class="fc" id="L52">        return directory.getFileName().toString();</span>
+<span class="fc" id="L68">        return directory.getFileName().toString();</span>
     }
 
     /**
@@ -61,30 +77,31 @@ public class SemesterDirectory {
      * @throws IOException if dates.txt is missing or does not hold two dates
      **/
     public EnrollmentPeriod readEnrollmentPeriod() throws IOException {
-<span class="fc" id="L64">        Path datesFile = directory.resolve(DATES_FILE);</span>
-<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (!Files.isRegularFile(datesFile)) {</span>
-<span class="fc" id="L66">            throw new IOException(&quot;Missing dates.txt in &quot; + getSemesterCode());</span>
+<span class="fc" id="L80">        Path datesFile = directory.resolve(DATES_FILE);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (!Files.isRegularFile(datesFile)) {</span>
+<span class="fc" id="L82">            throw new IOException(&quot;Missing dates.txt in &quot; + getSemesterCode());</span>
         }
-<span class="fc" id="L68">        List&lt;LocalDate&gt; dates = findDates(Files.readString(datesFile));</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (dates.size() &lt; 2) {</span>
-<span class="fc" id="L70">            throw new IOException(&quot;Unreadable dates.txt in &quot; + getSemesterCode());</span>
+<span class="fc" id="L84">        List&lt;LocalDate&gt; dates = findDates(Files.readString(datesFile));</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (dates.size() &lt; 2) {</span>
+<span class="fc" id="L86">            throw new IOException(&quot;Unreadable dates.txt in &quot; + getSemesterCode());</span>
         }
-<span class="fc" id="L72">        return new EnrollmentPeriod(dates.get(0), dates.get(1));</span>
+<span class="fc" id="L88">        return new EnrollmentPeriod(dates.get(0), dates.get(1));</span>
     }
 
     /**
      * Lists the dates of every snapshot file in this directory.
      *
-     * @return snapshot dates in ascending order
+     * @return snapshot dates on or before the cutoff, in ascending order
      * @throws IOException if the directory cannot be read
      **/
     public List&lt;LocalDate&gt; getSnapshotDates() throws IOException {
-<span class="fc" id="L82">        try (Stream&lt;Path&gt; files = Files.list(directory)) {</span>
-<span class="fc" id="L83">            return files.map(file -&gt; SNAPSHOT_NAME.matcher(file.getFileName().toString()))</span>
-<span class="fc" id="L84">                    .filter(Matcher::matches)</span>
-<span class="fc" id="L85">                    .map(match -&gt; LocalDate.parse(match.group(1)))</span>
-<span class="fc" id="L86">                    .sorted()</span>
-<span class="fc" id="L87">                    .toList();</span>
+<span class="fc" id="L98">        try (Stream&lt;Path&gt; files = Files.list(directory)) {</span>
+<span class="fc" id="L99">            return files.map(file -&gt; SNAPSHOT_NAME.matcher(file.getFileName().toString()))</span>
+<span class="fc" id="L100">                    .filter(Matcher::matches)</span>
+<span class="fc" id="L101">                    .map(match -&gt; LocalDate.parse(match.group(1)))</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">                    .filter(date -&gt; !date.isAfter(cutoffDate))</span>
+<span class="fc" id="L103">                    .sorted()</span>
+<span class="fc" id="L104">                    .toList();</span>
         }
     }
 
@@ -98,11 +115,11 @@ public class SemesterDirectory {
      **/
     public List&lt;LocalDate&gt; getUsableSnapshotDates(EnrollmentPeriod period)
             throws IOException {
-<span class="fc" id="L101">        List&lt;LocalDate&gt; usable = period.usableSnapshotDates(getSnapshotDates());</span>
-<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (usable.size() &lt; MIN_SNAPSHOTS) {</span>
-<span class="fc" id="L103">            throw new IOException(&quot;Insufficient snapshots in &quot; + getSemesterCode());</span>
+<span class="fc" id="L118">        List&lt;LocalDate&gt; usable = period.usableSnapshotDates(getSnapshotDates());</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (usable.size() &lt; MIN_SNAPSHOTS) {</span>
+<span class="fc" id="L120">            throw new IOException(&quot;Insufficient snapshots in &quot; + getSemesterCode());</span>
         }
-<span class="fc" id="L105">        return usable;</span>
+<span class="fc" id="L122">        return usable;</span>
     }
 
     /**
@@ -114,8 +131,8 @@ public class SemesterDirectory {
      *         semester has too few usable snapshots
      **/
     public int percentOfEnrollmentPeriodElapsed() throws IOException {
-<span class="fc" id="L117">        EnrollmentPeriod period = readEnrollmentPeriod();</span>
-<span class="fc" id="L118">        return period.percentElapsed(latestUsableSnapshotDate(period));</span>
+<span class="fc" id="L134">        EnrollmentPeriod period = readEnrollmentPeriod();</span>
+<span class="fc" id="L135">        return period.percentElapsed(latestUsableSnapshotDate(period));</span>
     }
 
     /**
@@ -126,8 +143,8 @@ public class SemesterDirectory {
      *         has too few usable snapshots, or the snapshot cannot be read
      **/
     public List&lt;Section&gt; readLatestSnapshot() throws IOException {
-<span class="fc" id="L129">        LocalDate latest = latestUsableSnapshotDate(readEnrollmentPeriod());</span>
-<span class="fc" id="L130">        return SnapshotReader.readSections(directory.resolve(latest + &quot;.csv&quot;));</span>
+<span class="fc" id="L146">        LocalDate latest = latestUsableSnapshotDate(readEnrollmentPeriod());</span>
+<span class="fc" id="L147">        return SnapshotReader.readSections(directory.resolve(latest + &quot;.csv&quot;));</span>
     }
 
     /**
@@ -140,8 +157,8 @@ public class SemesterDirectory {
      **/
     private LocalDate latestUsableSnapshotDate(EnrollmentPeriod period)
             throws IOException {
-<span class="fc" id="L143">        List&lt;LocalDate&gt; usable = getUsableSnapshotDates(period);</span>
-<span class="fc" id="L144">        return usable.get(usable.size() - 1);</span>
+<span class="fc" id="L160">        List&lt;LocalDate&gt; usable = getUsableSnapshotDates(period);</span>
+<span class="fc" id="L161">        return usable.get(usable.size() - 1);</span>
     }
 
     /**
@@ -151,12 +168,12 @@ public class SemesterDirectory {
      * @return the dates found
      **/
     private static List&lt;LocalDate&gt; findDates(String text) {
-<span class="fc" id="L154">        List&lt;LocalDate&gt; dates = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L155">        Matcher dateMatcher = DATE.matcher(text);</span>
-<span class="fc bfc" id="L156" title="All 2 branches covered.">        while (dateMatcher.find()) {</span>
-<span class="fc" id="L157">            dates.add(LocalDate.parse(dateMatcher.group()));</span>
+<span class="fc" id="L171">        List&lt;LocalDate&gt; dates = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L172">        Matcher dateMatcher = DATE.matcher(text);</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        while (dateMatcher.find()) {</span>
+<span class="fc" id="L174">            dates.add(LocalDate.parse(dateMatcher.group()));</span>
         }
-<span class="fc" id="L159">        return dates;</span>
+<span class="fc" id="L176">        return dates;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

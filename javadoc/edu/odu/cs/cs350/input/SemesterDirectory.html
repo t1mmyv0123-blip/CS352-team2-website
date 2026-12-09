@@ -58,6 +58,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E(java.nio.file.Path)" tabindex="0">SemesterDirectory(Path)</a></li>
+<li><a href="#%3Cinit%3E(java.nio.file.Path,java.util.Optional)" tabindex="0">SemesterDirectory(Path, Optional)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -101,7 +102,13 @@ holds a dates.txt file and enrollment snapshots named YYYY-MM-DD.csv.</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">SemesterDirectory</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates a view of a semester directory.</div>
+<div class="block">Creates a view of a semester directory that uses all of its snapshots.</div>
+</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path,java.util.Optional)" class="member-name-link">SemesterDirectory</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" title="class or interface in java.time" class="external-link">LocalDate</a>&gt;&nbsp;cutoff)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Creates a view of a semester directory that ignores snapshots taken
+after a cutoff date.</div>
 </div>
 </div>
 </section>
@@ -170,10 +177,26 @@ its latest usable snapshot.</div>
 <h3>SemesterDirectory</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SemesterDirectory</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory)</span></div>
-<div class="block">Creates a view of a semester directory.</div>
+<div class="block">Creates a view of a semester directory that uses all of its snapshots.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>directory</code> - path to the semester directory</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.nio.file.Path,java.util.Optional)">
+<h3>SemesterDirectory</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SemesterDirectory</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;directory,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html" title="class or interface in java.time" class="external-link">LocalDate</a>&gt;&nbsp;cutoff)</span></div>
+<div class="block">Creates a view of a semester directory that ignores snapshots taken
+after a cutoff date.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>directory</code> - path to the semester directory</dd>
+<dd><code>cutoff</code> - last date of snapshots to examine, or empty for no cutoff</dd>
 </dl>
 </div>
 </section>
@@ -226,7 +249,7 @@ pre-registration and the add deadline.</div>
 <div class="block">Lists the dates of every snapshot file in this directory.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>snapshot dates in ascending order</dd>
+<dd>snapshot dates on or before the cutoff, in ascending order</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the directory cannot be read</dd>
 </dl>

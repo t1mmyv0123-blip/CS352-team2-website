@@ -5,10 +5,11 @@ import java.io.PrintStream;
 import java.util.List;
 
 import edu.odu.cs.cs350.input.CommandLineArguments;
-import edu.odu.cs.cs350.input.SemesterDirectory;
-import edu.odu.cs.cs350.report.SummaryHeader;
 import edu.odu.cs.cs350.input.Offering;
 import edu.odu.cs.cs350.input.OfferingGroup;
+import edu.odu.cs.cs350.input.SemesterDirectory;
+import edu.odu.cs.cs350.report.CourseWorkbook;
+import edu.odu.cs.cs350.report.SummaryHeader;
 import edu.odu.cs.cs350.report.SummaryReport;
 
 /**
@@ -19,8 +20,8 @@ public class Main {
     /**
      * Creates the program object.
      **/
-<span class="fc" id="L22">    public Main() {</span>
-<span class="fc" id="L23">    }</span>
+<span class="fc" id="L23">    public Main() {</span>
+<span class="fc" id="L24">    }</span>
 
     /**
      * Runs the program with parameters
@@ -31,11 +32,11 @@ public class Main {
      *         too few usable snapshots
      **/
     public static void main(String[] commandLine) throws IOException {
-<span class="nc" id="L34">        run(commandLine, System.out);</span>
-<span class="nc" id="L35">    }</span>
+<span class="nc" id="L35">        run(commandLine, System.out);</span>
+<span class="nc" id="L36">    }</span>
 
     /**
-     * Runs the program and writes the summary report.
+     * Runs the program and writes the summary report, and the course workbook.
      *
      * @param commandLine the command-line parameters
      * @param out where the summary report is written
@@ -43,14 +44,17 @@ public class Main {
      *         too few usable snapshots
      **/
     public static void run(String[] commandLine, PrintStream out) throws IOException {
-<span class="fc" id="L46">        CommandLineArguments arguments = CommandLineArguments.parse(commandLine);</span>
-<span class="fc" id="L47">        SemesterDirectory current = new SemesterDirectory(arguments.getCurrentDirectory());</span>
-<span class="fc" id="L48">        out.println(SummaryHeader.format(current.percentOfEnrollmentPeriodElapsed()));</span>
+<span class="fc" id="L47">        CommandLineArguments arguments = CommandLineArguments.parse(commandLine);</span>
+<span class="fc" id="L48">        SemesterDirectory current = new SemesterDirectory(</span>
+<span class="fc" id="L49">                arguments.getCurrentDirectory(), arguments.getCutoffDate());</span>
+<span class="fc" id="L50">        out.println(SummaryHeader.format(current.percentOfEnrollmentPeriodElapsed()));</span>
 
-<span class="fc" id="L50">        List&lt;Offering&gt; offerings = OfferingGroup.groupIntoOfferings(current.readLatestSnapshot());</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (String line : SummaryReport.format(offerings)) {</span>
-<span class="fc" id="L52">            out.println(line);</span>
-<span class="fc" id="L53">        }</span>
-<span class="fc" id="L54">    }</span>
+<span class="fc" id="L52">        List&lt;Offering&gt; offerings = OfferingGroup.groupIntoOfferings(current.readLatestSnapshot());</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        for (String line : SummaryReport.format(offerings)) {</span>
+<span class="fc" id="L54">            out.println(line);</span>
+<span class="fc" id="L55">        }</span>
+<span class="fc" id="L56">        CourseWorkbook.write(arguments.getOutputPath(),</span>
+<span class="fc" id="L57">                arguments.getHistoricalDirectories(), arguments.getCurrentDirectory());</span>
+<span class="fc" id="L58">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

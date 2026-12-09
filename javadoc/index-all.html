@@ -49,7 +49,7 @@ loadScripts(document, 'script');</script>
 <div class="header">
 <h1>Index</h1>
 </div>
-<a href="#I:A">A</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a>
+<a href="#I:A">A</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
 <dt><a href="edu/odu/cs/cs350/input/Offering.html#addSection(edu.odu.cs.cs350.input.Section)" class="member-name-link">addSection(Section)</a> - Method in class edu.odu.cs.cs350.input.<a href="edu/odu/cs/cs350/input/Offering.html" title="class in edu.odu.cs.cs350.input">Offering</a></dt>
@@ -75,6 +75,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="edu/odu/cs/cs350/input/Course.html#%3Cinit%3E(java.lang.String,java.lang.String)" class="member-name-link">Course(String, String)</a> - Constructor for class edu.odu.cs.cs350.input.<a href="edu/odu/cs/cs350/input/Course.html" title="class in edu.odu.cs.cs350.input">Course</a></dt>
 <dd>
 <div class="block">Creates a course with the given subject and course number.</div>
+</dd>
+<dt><a href="edu/odu/cs/cs350/report/CourseWorkbook.html" class="type-name-link" title="class in edu.odu.cs.cs350.report">CourseWorkbook</a> - Class in <a href="edu/odu/cs/cs350/report/package-summary.html">edu.odu.cs.cs350.report</a></dt>
+<dd>
+<div class="block">Writes enrollment history, current enrollment, and projected data to an
+Excel workbook with one sheet per course.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:E">E</h2>
@@ -129,7 +134,7 @@ start of pre-registration and 1.0 is the add deadline.</div>
 </dd>
 <dt><a href="edu/odu/cs/cs350/input/Offering.html#getCapacity()" class="member-name-link">getCapacity()</a> - Method in class edu.odu.cs.cs350.input.<a href="edu/odu/cs/cs350/input/Offering.html" title="class in edu.odu.cs.cs350.input">Offering</a></dt>
 <dd>
-<div class="block">Returns the total number of seats across all sections.</div>
+<div class="block">Returns the minimum overall capacity across all sections.</div>
 </dd>
 <dt><a href="edu/odu/cs/cs350/input/Section.html#getCapacity()" class="member-name-link">getCapacity()</a> - Method in class edu.odu.cs.cs350.input.<a href="edu/odu/cs/cs350/input/Section.html" title="class in edu.odu.cs.cs350.input">Section</a></dt>
 <dd>
@@ -308,7 +313,7 @@ enrollment snapshots.</div>
 </dd>
 <dt><a href="edu/odu/cs/cs350/Main.html#run(java.lang.String%5B%5D,java.io.PrintStream)" class="member-name-link">run(String[], PrintStream)</a> - Static method in class edu.odu.cs.cs350.<a href="edu/odu/cs/cs350/Main.html" title="class in edu.odu.cs.cs350">Main</a></dt>
 <dd>
-<div class="block">Runs the program and writes the summary report.</div>
+<div class="block">Runs the program and writes the summary report, and the course workbook.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:S">S</h2>
@@ -325,7 +330,12 @@ holds a dates.txt file and enrollment snapshots named YYYY-MM-DD.csv.</div>
 </dd>
 <dt><a href="edu/odu/cs/cs350/input/SemesterDirectory.html#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">SemesterDirectory(Path)</a> - Constructor for class edu.odu.cs.cs350.input.<a href="edu/odu/cs/cs350/input/SemesterDirectory.html" title="class in edu.odu.cs.cs350.input">SemesterDirectory</a></dt>
 <dd>
-<div class="block">Creates a view of a semester directory.</div>
+<div class="block">Creates a view of a semester directory that uses all of its snapshots.</div>
+</dd>
+<dt><a href="edu/odu/cs/cs350/input/SemesterDirectory.html#%3Cinit%3E(java.nio.file.Path,java.util.Optional)" class="member-name-link">SemesterDirectory(Path, Optional)</a> - Constructor for class edu.odu.cs.cs350.input.<a href="edu/odu/cs/cs350/input/SemesterDirectory.html" title="class in edu.odu.cs.cs350.input">SemesterDirectory</a></dt>
+<dd>
+<div class="block">Creates a view of a semester directory that ignores snapshots taken
+after a cutoff date.</div>
 </dd>
 <dt><a href="edu/odu/cs/cs350/input/SnapshotReader.html" class="type-name-link" title="class in edu.odu.cs.cs350.input">SnapshotReader</a> - Class in <a href="edu/odu/cs/cs350/input/package-summary.html">edu.odu.cs.cs350.input</a></dt>
 <dd>
@@ -354,7 +364,14 @@ deadline.</div>
 <div class="block">Usage message shown when the parameters are wrong.</div>
 </dd>
 </dl>
-<a href="#I:A">A</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a></main>
+<h2 class="title" id="I:W">W</h2>
+<dl class="index">
+<dt><a href="edu/odu/cs/cs350/report/CourseWorkbook.html#write(java.nio.file.Path,java.util.List,java.nio.file.Path)" class="member-name-link">write(Path, List, Path)</a> - Static method in class edu.odu.cs.cs350.report.<a href="edu/odu/cs/cs350/report/CourseWorkbook.html" title="class in edu.odu.cs.cs350.report">CourseWorkbook</a></dt>
+<dd>
+<div class="block">Writes the workbook to the requested path.</div>
+</dd>
+</dl>
+<a href="#I:A">A</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a></main>
 </div>
 </body>
 </html>
