@@ -1,1 +1,1 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"edu.odu.cs.cs350"},{"l":"edu.odu.cs.cs350.input"},{"l":"edu.odu.cs.cs350.projection"},{"l":"edu.odu.cs.cs350.report"}];updateSearchResults();
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"edu.odu.cs.cs350"},{"l":"edu.odu.cs.cs350.input"},{"l":"edu.odu.cs.cs350.projection"},{"l":"edu.odu.cs.cs350.report"}];updateSearchResults();
