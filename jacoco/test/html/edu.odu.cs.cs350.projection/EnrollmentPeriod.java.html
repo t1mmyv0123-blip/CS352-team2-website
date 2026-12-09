@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnrollmentPeriod.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">project</a> &gt; <a href="index.source.html" class="el_package">edu.odu.cs.cs350.projection</a> &gt; <span class="el_source">EnrollmentPeriod.java</span></div><h1>EnrollmentPeriod.java</h1><pre class="source lang-java linenums">package edu.odu.cs.cs350.projection;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The enrollment period of a semester: from the start of
+ * pre-registration to the add deadline.
+ **/
+public class EnrollmentPeriod {
+
+    /** Largest percentage that can be reported. **/
+    private static final int MAX_PERCENT = 100;
+
+    /** First day of pre-registration. **/
+    private final LocalDate startDate;
+
+    /** Last day students may add a class. **/
+    private final LocalDate addDeadline;
+
+    /**
+     * Creates an enrollment period.
+     *
+     * @param startDate first day of pre-registration
+     * @param addDeadline last day students may add a class
+     * @throws IllegalArgumentException if the add deadline is not after the start date
+     **/
+<span class="fc" id="L30">    public EnrollmentPeriod(LocalDate startDate, LocalDate addDeadline) {</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (!addDeadline.isAfter(startDate)) {</span>
+<span class="fc" id="L32">            throw new IllegalArgumentException(</span>
+                    &quot;Add deadline must be after the pre-registration start date&quot;);
+        }
+<span class="fc" id="L35">        this.startDate = startDate;</span>
+<span class="fc" id="L36">        this.addDeadline = addDeadline;</span>
+<span class="fc" id="L37">    }</span>
+
+    /**
+     * Returns the first day of pre-registration.
+     *
+     * @return the pre-registration start date
+     **/
+    public LocalDate getStartDate() {
+<span class="fc" id="L45">        return startDate;</span>
+    }
+
+    /**
+     * Returns the add deadline.
+     *
+     * @return the last day students may add a class
+     **/
+    public LocalDate getAddDeadline() {
+<span class="fc" id="L54">        return addDeadline;</span>
+    }
+
+    /**
+     * Maps a date onto the enrollment period's 0.0-1.0 scale, where 0.0 is the
+     * start of pre-registration and 1.0 is the add deadline. Dates outside the
+     * period give values below 0.0 or above 1.0.
+     *
+     * @param date the date to convert
+     * @return the fraction of the enrollment period that has passed on that date
+     **/
+    public double fractionElapsed(LocalDate date) {
+<span class="fc" id="L66">        long totalDays = ChronoUnit.DAYS.between(startDate, addDeadline);</span>
+<span class="fc" id="L67">        long elapsedDays = ChronoUnit.DAYS.between(startDate, date);</span>
+<span class="fc" id="L68">        return (double) elapsedDays / totalDays;</span>
+    }
+
+    /**
+     * Computes how much of the enrollment period has passed on a given date,
+     * rounded to the nearest whole percent and clamped to 0-100.
+     *
+     * @param date the date to measure, normally the latest snapshot date
+     * @return percentage of the enrollment period elapsed, from 0 to 100
+     **/
+    public int percentElapsed(LocalDate date) {
+<span class="fc" id="L79">        long percent = Math.round(MAX_PERCENT * fractionElapsed(date));</span>
+<span class="fc" id="L80">        return (int) Math.max(0, Math.min(MAX_PERCENT, percent));</span>
+    }
+
+    /**
+     * Applies the snapshot date rules: drops snapshots dated before the start
+     * of pre-registration, and all but the first snapshot dated after the add
+     * deadline.
+     *
+     * @param snapshotDates snapshot dates in ascending order
+     * @return the usable snapshot dates, in ascending order
+     **/
+    public List&lt;LocalDate&gt; usableSnapshotDates(List&lt;LocalDate&gt; snapshotDates) {
+<span class="fc" id="L92">        List&lt;LocalDate&gt; usable = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (LocalDate date : snapshotDates) {</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            if (date.isBefore(startDate)) {</span>
+<span class="fc" id="L95">                continue;</span>
+            }
+<span class="fc" id="L97">            usable.add(date);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (date.isAfter(addDeadline)) {</span>
+<span class="fc" id="L99">                break;</span>
+            }
+<span class="fc" id="L101">        }</span>
+<span class="fc" id="L102">        return usable;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

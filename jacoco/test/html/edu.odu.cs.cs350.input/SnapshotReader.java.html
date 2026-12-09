@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SnapshotReader.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">project</a> &gt; <a href="index.source.html" class="el_package">edu.odu.cs.cs350.input</a> &gt; <span class="el_source">SnapshotReader.java</span></div><h1>SnapshotReader.java</h1><pre class="source lang-java linenums">package edu.odu.cs.cs350.input;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
+import org.apache.commons.csv.DuplicateHeaderMode;
+
+/**
+ * Reads the sections listed in an enrollment snapshot CSV file.
+ **/
+public final class SnapshotReader {
+
+    /**
+     * CSV settings for snapshot files: the first row is the header,
+     * and blank or repeated blank column names are allowed.
+     **/
+<span class="fc" id="L24">    private static final CSVFormat SNAPSHOT_FORMAT = CSVFormat.DEFAULT.builder()</span>
+<span class="fc" id="L25">        .setHeader()</span>
+<span class="fc" id="L26">        .setSkipHeaderRecord(true)</span>
+<span class="fc" id="L27">        .setAllowMissingColumnNames(true)</span>
+<span class="fc" id="L28">        .setDuplicateHeaderMode(DuplicateHeaderMode.ALLOW_EMPTY)</span>
+<span class="fc" id="L29">        .build();</span>
+
+    /**
+     * Not used; this class only has static methods.
+     **/
+    private SnapshotReader() {
+    }
+
+    /**
+     * Reads every section in a snapshot file.
+     *
+     * @param file the snapshot CSV file to read
+     * @return the sections in the file, in the order they appear
+     * @throws IOException if the file cannot be read
+     **/
+    public static List&lt;Section&gt; readSections(Path file) throws IOException {
+<span class="fc" id="L45">        List&lt;Section&gt; sections = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L46">        try (Reader reader = Files.newBufferedReader(file);</span>
+<span class="fc" id="L47">             CSVParser parser = CSVParser.parse(reader, SNAPSHOT_FORMAT)) {</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            for (CSVRecord record : parser) {</span>
+<span class="fc" id="L49">                sections.add(Section.fromRow(record.toMap()));</span>
+<span class="fc" id="L50">            }</span>
+        }
+<span class="fc" id="L52">        return sections;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

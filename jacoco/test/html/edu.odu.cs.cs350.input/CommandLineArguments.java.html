@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CommandLineArguments.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">project</a> &gt; <a href="index.source.html" class="el_package">edu.odu.cs.cs350.input</a> &gt; <span class="el_source">CommandLineArguments.java</span></div><h1>CommandLineArguments.java</h1><pre class="source lang-java linenums">package edu.odu.cs.cs350.input;
+
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+/**
+ * The program's command-line parameters, in the order
+ * {@code &lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD]}.
+ **/
+public final class CommandLineArguments {
+
+    /** Usage message shown when the parameters are wrong. **/
+    public static final String USAGE = &quot;Usage: java -jar EnrollmentProjection.jar &quot;
+            + &quot;&lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD]&quot;;
+
+    /** A date written as YYYY-MM-DD. **/
+<span class="fc" id="L21">    private static final Pattern DATE = Pattern.compile(&quot;\\d{4}-\\d{2}-\\d{2}&quot;);</span>
+
+    /** Fewest parameters needed: one historical dir, the current dir and the output path. **/
+    private static final int MIN_PARAMETERS = 3;
+
+    /** Semester directories holding historical enrollment data. **/
+    private final List&lt;Path&gt; historicalDirectories;
+
+    /** Semester directory for the semester being projected. **/
+    private final Path currentDirectory;
+
+    /** Where the detailed projection report will be written. **/
+    private final Path outputPath;
+
+    /** Last date of current-semester data to examine, if one was given. **/
+    private final LocalDate cutoffDate;
+
+    private CommandLineArguments(List&lt;Path&gt; historicalDirectories, Path currentDirectory,
+<span class="fc" id="L39">            Path outputPath, LocalDate cutoffDate) {</span>
+<span class="fc" id="L40">        this.historicalDirectories = List.copyOf(historicalDirectories);</span>
+<span class="fc" id="L41">        this.currentDirectory = currentDirectory;</span>
+<span class="fc" id="L42">        this.outputPath = outputPath;</span>
+<span class="fc" id="L43">        this.cutoffDate = cutoffDate;</span>
+<span class="fc" id="L44">    }</span>
+
+    /**
+     * Parses the program's command-line parameters.
+     *
+     * @param parameters the parameters passed to main
+     * @return the parsed parameters
+     * @throws IllegalArgumentException if there are too few parameters
+     **/
+    public static CommandLineArguments parse(String[] parameters) {
+<span class="fc" id="L54">        List&lt;String&gt; remaining = new ArrayList&lt;&gt;(List.of(parameters));</span>
+<span class="fc" id="L55">        LocalDate cutoff = null;</span>
+<span class="fc bfc" id="L56" title="All 4 branches covered.">        if (!remaining.isEmpty() &amp;&amp; DATE.matcher(remaining.get(remaining.size() - 1)).matches()) {</span>
+<span class="fc" id="L57">            cutoff = LocalDate.parse(remaining.remove(remaining.size() - 1));</span>
+        }
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (remaining.size() &lt; MIN_PARAMETERS) {</span>
+<span class="fc" id="L60">            throw new IllegalArgumentException(USAGE);</span>
+        }
+<span class="fc" id="L62">        Path output = Path.of(remaining.remove(remaining.size() - 1));</span>
+<span class="fc" id="L63">        Path current = Path.of(remaining.remove(remaining.size() - 1));</span>
+<span class="fc" id="L64">        List&lt;Path&gt; historical = remaining.stream().map(Path::of).toList();</span>
+<span class="fc" id="L65">        return new CommandLineArguments(historical, current, output, cutoff);</span>
+    }
+
+    /**
+     * Returns the historical semester directories.
+     *
+     * @return the historical semester directories, in the order given
+     **/
+    public List&lt;Path&gt; getHistoricalDirectories() {
+<span class="fc" id="L74">        return historicalDirectories;</span>
+    }
+
+    /**
+     * Returns the directory of the semester being projected.
+     *
+     * @return the current semester directory
+     **/
+    public Path getCurrentDirectory() {
+<span class="fc" id="L83">        return currentDirectory;</span>
+    }
+
+    /**
+     * Returns the path where the detailed projection report will be written.
+     *
+     * @return the output path
+     **/
+    public Path getOutputPath() {
+<span class="fc" id="L92">        return outputPath;</span>
+    }
+
+    /**
+     * Returns the last date of current-semester data to examine, if given.
+     *
+     * @return the cutoff date, or empty if none was given
+     **/
+    public Optional&lt;LocalDate&gt; getCutoffDate() {
+<span class="fc" id="L101">        return Optional.ofNullable(cutoffDate);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

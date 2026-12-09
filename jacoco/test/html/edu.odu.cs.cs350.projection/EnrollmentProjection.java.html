@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnrollmentProjection.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">project</a> &gt; <a href="index.source.html" class="el_package">edu.odu.cs.cs350.projection</a> &gt; <span class="el_source">EnrollmentProjection.java</span></div><h1>EnrollmentProjection.java</h1><pre class="source lang-java linenums">package edu.odu.cs.cs350.projection;
+import java.util.Map;
+import java.util.NavigableMap;
+/**
+ * Calculates projected course enrollment from current and historical data.
+ **/
+public final class EnrollmentProjection {
+
+    /**
+     * This class contains only calculation operations and is not instantiated.
+     **/
+    private EnrollmentProjection() {
+    }
+
+    /**
+     * Estimates historical enrollment at a target position between two
+     * enrollment snapshots using linear interpolation.
+     *
+     * @param targetFraction target position in the enrollment period
+     * @param earlierFraction position of the earlier snapshot
+     * @param earlierEnrollment enrollment in the earlier snapshot
+     * @param laterFraction position of the later snapshot
+     * @param laterEnrollment enrollment in the later snapshot
+     * @return interpolated enrollment at the target position
+     * @throws IllegalArgumentException if the snapshot positions are not in
+     *         increasing order or the target is outside their interval
+     **/
+    public static double interpolateEnrollment(
+            double targetFraction,
+            double earlierFraction,
+            double earlierEnrollment,
+            double laterFraction,
+            double laterEnrollment) {
+
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (earlierFraction &gt;= laterFraction) {</span>
+<span class="fc" id="L36">            throw new IllegalArgumentException(</span>
+                    &quot;Snapshot positions must be in increasing order&quot;);
+        }
+
+<span class="pc bpc" id="L40" title="1 of 4 branches missed.">        if (targetFraction &lt; earlierFraction</span>
+                || targetFraction &gt; laterFraction) {
+<span class="fc" id="L42">            throw new IllegalArgumentException(</span>
+                    &quot;Target position must be between the snapshots&quot;);
+        }
+
+<span class="fc" id="L46">        double intervalFraction =</span>
+                (targetFraction - earlierFraction)
+                / (laterFraction - earlierFraction);
+
+<span class="fc" id="L50">        return earlierEnrollment</span>
+                + intervalFraction
+                * (laterEnrollment - earlierEnrollment);
+    }
+
+    /**
+     * Estimates historical enrollment at a target position from a series of
+     * snapshots, interpolating between the two snapshots around the target.
+     *
+     * @param targetFraction target position in the enrollment period
+     * @param historicalEnrollment historical enrollment indexed by
+     *        enrollment-period fraction
+     * @return estimated enrollment at the target position
+     * @throws IllegalArgumentException if the snapshots do not cover the
+     *         target position
+     **/
+    public static double interpolateEnrollment(
+            double targetFraction,
+            NavigableMap&lt;Double, Double&gt; historicalEnrollment) {
+
+<span class="fc" id="L70">        Map.Entry&lt;Double, Double&gt; earlier =</span>
+<span class="fc" id="L71">                historicalEnrollment.floorEntry(targetFraction);</span>
+<span class="fc" id="L72">        Map.Entry&lt;Double, Double&gt; later =</span>
+<span class="fc" id="L73">                historicalEnrollment.ceilingEntry(targetFraction);</span>
+
+<span class="pc bpc" id="L75" title="1 of 4 branches missed.">        if (earlier == null || later == null) {</span>
+<span class="fc" id="L76">            throw new IllegalArgumentException(</span>
+                    &quot;Historical snapshots do not cover the target position&quot;);
+        }
+
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (earlier.getKey().equals(later.getKey())) {</span>
+<span class="fc" id="L81">            return earlier.getValue();</span>
+        }
+
+<span class="fc" id="L84">        return interpolateEnrollment(</span>
+                targetFraction,
+<span class="fc" id="L86">                earlier.getKey(),</span>
+<span class="fc" id="L87">                earlier.getValue(),</span>
+<span class="fc" id="L88">                later.getKey(),</span>
+<span class="fc" id="L89">                later.getValue());</span>
+    }
+
+    /**
+     * Projects current-semester enrollment at the add deadline using the
+     * current enrollment and a historical semester's enrollment pattern.
+     *
+     * &lt;p&gt;The calculation is
+     * historicalFinalEnrollment * currentEnrollment
+     * / historicalEnrollmentAtSamePoint.&lt;/p&gt;
+     *
+     * @param currentEnrollment current-semester enrollment at the target point
+     * @param historicalEnrollmentAtSamePoint historical enrollment at the
+     *        matching point in its enrollment period
+     * @param historicalFinalEnrollment historical enrollment at its add deadline
+     * @return projected current-semester enrollment at the add deadline
+     * @throws IllegalArgumentException if historical enrollment at the matching
+     *         point is zero or negative
+     **/
+    public static double projectEnrollment(
+            double currentEnrollment,
+            double historicalEnrollmentAtSamePoint,
+            double historicalFinalEnrollment) {
+
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (historicalEnrollmentAtSamePoint &lt;= 0.0) {</span>
+<span class="fc" id="L114">            throw new IllegalArgumentException(</span>
+                    &quot;Historical enrollment at the matching point must be positive&quot;);
+        }
+
+<span class="fc" id="L118">        return historicalFinalEnrollment</span>
+                * currentEnrollment
+                / historicalEnrollmentAtSamePoint;
+    }
+
+    /**
+     * Projects final current-semester enrollment from a series of historical
+     * enrollment snapshots.
+     *
+     * @param currentEnrollment current enrollment at the target position
+     * @param targetFraction current position in the enrollment period
+     * @param historicalEnrollment historical enrollment indexed by
+     *        enrollment-period fraction
+     * @return projected current-semester enrollment at the add deadline
+     * @throws IllegalArgumentException if the historical data does not cover
+     *         the target position or the add deadline
+     **/
+    public static double projectEnrollment(
+            double currentEnrollment,
+            double targetFraction,
+            NavigableMap&lt;Double, Double&gt; historicalEnrollment) {
+
+<span class="fc" id="L140">        double historicalAtTarget = interpolateEnrollment(</span>
+                targetFraction,
+                historicalEnrollment);
+
+<span class="fc" id="L144">        double historicalAtDeadline = interpolateEnrollment(</span>
+                1.0,
+                historicalEnrollment);
+
+<span class="fc" id="L148">        return projectEnrollment(</span>
+                currentEnrollment,
+                historicalAtTarget,
+                historicalAtDeadline);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
