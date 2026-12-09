@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Section.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">project</a> &gt; <a href="index.source.html" class="el_package">edu.odu.cs.cs350.input</a> &gt; <span class="el_source">Section.java</span></div><h1>Section.java</h1><pre class="source lang-java linenums">package edu.odu.cs.cs350.input;
+
+import java.util.Map;
+
+/**
+ * A single section of a course, as read from one row of an
+ * enrollment snapshot file.
+ **/
+public class Section {
+
+    /** Unique identifier for this section. **/
+    private final String crn;
+
+    /** Department offering the course, such as &quot;CS&quot;. **/
+    private final String subject;
+
+    /** Course number, such as &quot;350&quot;. **/
+    private final String courseNumber;
+
+    /** Maximum number of students that can enroll in this section. **/
+    private final int capacity;
+
+    /** Number of students enrolled in this section. **/
+    private final int enrollment;
+
+    /** Link code tying labs and recitations to a lecture, such as &quot;A1&quot;. **/
+    private final String link;
+
+    /** Cross-list group this section belongs to; empty if none. **/
+    private final String crossListGroup;
+
+    /** Maximum number of students for the whole offering. **/
+    private final int overallCapacity;
+
+    /** Number of students enrolled in the whole offering. **/
+    private final int overallEnrollment;
+
+    /**
+     * Creates a section from one row of a snapshot file.
+     *
+     * @param row the row's values, keyed by column name
+     * @return the section described by the row
+     * @throws IllegalArgumentException if a number column is negative
+     * @throws NumberFormatException if a number column is not a whole number
+     **/
+    public static Section fromRow(Map&lt;String, String&gt; row) {
+<span class="fc" id="L47">        return new Section(row);</span>
+    }
+
+    /**
+     * Creates a section from one row of a snapshot file.
+     *
+     * @param row the row's values, keyed by column name
+     **/
+<span class="fc" id="L55">    private Section(Map&lt;String, String&gt; row) {</span>
+<span class="fc" id="L56">        this.crn = row.get(&quot;CRN&quot;);</span>
+<span class="fc" id="L57">        this.subject = row.get(&quot;SUBJ&quot;);</span>
+<span class="fc" id="L58">        this.courseNumber = row.get(&quot;CRSE&quot;);</span>
+<span class="fc" id="L59">        this.capacity = readCount(row, &quot;XLST CAP&quot;);</span>
+<span class="fc" id="L60">        this.enrollment = readCount(row, &quot;ENR&quot;);</span>
+<span class="fc" id="L61">        this.link = row.get(&quot;LINK&quot;);</span>
+<span class="fc" id="L62">        this.crossListGroup = row.get(&quot;XLST GROUP&quot;);</span>
+<span class="fc" id="L63">        this.overallCapacity = readCountOrDefault(row, &quot;OVERALL CAP&quot;, this.capacity);</span>
+<span class="fc" id="L64">        this.overallEnrollment = readCount(row, &quot;OVERALL ENR&quot;);</span>
+<span class="fc" id="L65">    }</span>
+
+    /**
+     * Reads a column that holds a count, using a default when it is blank.
+     *
+     * @param row the row's values, keyed by column name
+     * @param column the name of the column to read
+     * @param defaultCount the count to use when the column is blank
+     * @return the count in that column, or the default if it is blank
+     * @throws IllegalArgumentException if the count is negative
+     **/
+    private static int readCountOrDefault(Map&lt;String, String&gt; row, String column,
+            int defaultCount) {
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (row.get(column).isBlank()) {</span>
+<span class="fc" id="L79">            return defaultCount;</span>
+        }
+<span class="fc" id="L81">        return readCount(row, column);</span>
+    }
+
+    /**
+     * Reads a column that holds a count and checks it is not negative.
+     *
+     * @param row the row's values, keyed by column name
+     * @param column the name of the column to read
+     * @return the count in that column
+     * @throws IllegalArgumentException if the count is negative
+     **/
+    private static int readCount(Map&lt;String, String&gt; row, String column) {
+<span class="fc" id="L93">        int count = Integer.parseInt(row.get(column).trim());</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (count &lt; 0) {</span>
+<span class="fc" id="L95">            throw new IllegalArgumentException(column + &quot; cannot be negative&quot;);</span>
+        }
+<span class="fc" id="L97">        return count;</span>
+    }
+
+    /**
+     * Returns the unique identifier for this section.
+     *
+     * @return the CRN
+     **/
+    public String getCrn() {
+<span class="fc" id="L106">        return crn;</span>
+    }
+
+    /**
+     * Returns the department offering the course.
+     *
+     * @return the subject, such as &quot;CS&quot;
+     **/
+    public String getSubject() {
+<span class="fc" id="L115">        return subject;</span>
+    }
+
+    /**
+     * Returns the course number.
+     *
+     * @return the course number, such as &quot;350&quot;
+     **/
+    public String getCourseNumber() {
+<span class="fc" id="L124">        return courseNumber;</span>
+    }
+
+    /**
+     * Returns the maximum number of students for this section.
+     *
+     * @return the section's capacity
+     **/
+    public int getCapacity() {
+<span class="fc" id="L133">        return capacity;</span>
+    }
+
+    /**
+     * Returns the number of students enrolled in this section.
+     *
+     * @return the section's enrollment
+     **/
+    public int getEnrollment() {
+<span class="fc" id="L142">        return enrollment;</span>
+    }
+
+    /**
+     * Returns the link code for this section.
+     *
+     * @return the link code, such as &quot;A1&quot;
+     **/
+    public String getLink() {
+<span class="fc" id="L151">        return link;</span>
+    }
+
+    /**
+     * Returns the cross-list group this section belongs to.
+     *
+     * @return the cross-list group, or an empty string if none
+     **/
+    public String getCrossListGroup() {
+<span class="fc" id="L160">        return crossListGroup;</span>
+    }
+
+    /**
+     * Returns the maximum number of students for the whole offering.
+     *
+     * @return the offering's overall capacity
+     **/
+    public int getOverallCapacity() {
+<span class="fc" id="L169">        return overallCapacity;</span>
+    }
+
+    /**
+     * Returns the number of students enrolled in the whole offering.
+     *
+     * @return the offering's overall enrollment
+     **/
+    public int getOverallEnrollment() {
+<span class="fc" id="L178">        return overallEnrollment;</span>
+    }
+ 
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

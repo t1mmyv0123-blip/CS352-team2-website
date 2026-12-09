@@ -1,0 +1,673 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CourseWorkbook.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">project</a> &gt; <a href="index.source.html" class="el_package">edu.odu.cs.cs350.report</a> &gt; <span class="el_source">CourseWorkbook.java</span></div><h1>CourseWorkbook.java</h1><pre class="source lang-java linenums">package edu.odu.cs.cs350.report;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+import edu.odu.cs.cs350.input.Offering;
+import edu.odu.cs.cs350.input.OfferingGroup;
+import edu.odu.cs.cs350.input.Section;
+import edu.odu.cs.cs350.input.SemesterDirectory;
+import edu.odu.cs.cs350.input.SnapshotReader;
+import edu.odu.cs.cs350.projection.EnrollmentPeriod;
+import edu.odu.cs.cs350.projection.EnrollmentProjection;
+
+/**
+ * Writes enrollment history, current enrollment, and projected data to an
+ * Excel workbook with one sheet per course.
+ **/
+public final class CourseWorkbook {
+
+<span class="fc" id="L36">    private static final String[] HEADERS =</span>
+            {&quot;Semester&quot;, &quot;Date&quot;, &quot;Type&quot;, &quot;Enrollment&quot;, &quot;Capacity&quot;};
+
+<span class="fc" id="L39">    private record CourseTotals(int enrollment, int capacity) {</span>
+        CourseTotals plus(CourseTotals other) {
+<span class="fc" id="L41">            return new CourseTotals(</span>
+                    enrollment + other.enrollment,
+                    capacity + other.capacity);
+        }
+    }
+
+<span class="fc" id="L47">    private record DataPoint(</span>
+            String semester,
+            LocalDate date,
+            String type,
+            int enrollment,
+            int capacity) {
+    }
+
+    private CourseWorkbook() {
+    }
+
+    /**
+     * Writes the workbook to the requested path. A failed generation leaves
+     * the previous output untouched and removes the temporary partial file.
+     *
+     * @param outputPath destination workbook path
+     * @param historicalDirectories historical semester directories
+     * @param currentDirectory current semester directory path
+     * @throws IOException if a semester cannot be read or the workbook cannot
+     *         be written
+     **/
+    public static void write(
+            Path outputPath,
+            List&lt;Path&gt; historicalDirectories,
+            Path currentDirectory) throws IOException {
+
+<span class="fc" id="L73">        write(</span>
+                outputPath,
+                historicalDirectories,
+                currentDirectory,
+<span class="fc" id="L77">                Optional.empty());</span>
+<span class="fc" id="L78">    }</span>
+
+    /**
+     * Writes the workbook to the requested path, ignoring current-semester
+     * snapshots after the optional cutoff date.
+     *
+     * @param outputPath destination workbook path
+     * @param historicalDirectories historical semester directories
+     * @param currentDirectory current semester directory path
+     * @param cutoff last current-semester snapshot date to include, if present
+     * @throws IOException if a semester cannot be read or the workbook cannot
+     *         be written
+     **/
+    public static void write(
+            Path outputPath,
+            List&lt;Path&gt; historicalDirectories,
+            Path currentDirectory,
+            Optional&lt;LocalDate&gt; cutoff) throws IOException {
+
+<span class="fc" id="L97">        write(outputPath, historicalDirectories, currentDirectory, cutoff, false);</span>
+<span class="fc" id="L98">    }</span>
+
+    /**
+     * Writes the workbook and returns the projected enrollment by course.
+     *
+     * @param outputPath destination workbook path
+     * @param historicalDirectories historical directories, oldest first
+     * @param currentDirectory current semester directory
+     * @param cutoff optional current-semester cutoff date
+     * @param smoothingEnabled whether to average up to four historical ratios
+     * @return projected enrollment by course
+     * @throws IOException if input or output cannot be accessed
+     **/
+    public static Map&lt;String, Integer&gt; write(
+            Path outputPath, List&lt;Path&gt; historicalDirectories,
+            Path currentDirectory, Optional&lt;LocalDate&gt; cutoff,
+            boolean smoothingEnabled) throws IOException {
+<span class="fc" id="L115">        Map&lt;String, List&lt;DataPoint&gt;&gt; coursePoints = new TreeMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        for (Path directory : historicalDirectories) {</span>
+<span class="fc" id="L118">            appendSemester(coursePoints, directory, &quot;History&quot;);</span>
+<span class="fc" id="L119">        }</span>
+
+<span class="fc" id="L121">        SemesterDirectory current =</span>
+                new SemesterDirectory(currentDirectory, cutoff);
+
+<span class="fc" id="L124">        EnrollmentPeriod currentPeriod =</span>
+<span class="fc" id="L125">                current.readEnrollmentPeriod();</span>
+
+<span class="fc" id="L127">        List&lt;LocalDate&gt; currentDates =</span>
+<span class="fc" id="L128">                current.getUsableSnapshotDates(currentPeriod);</span>
+
+<span class="fc" id="L130">        Map&lt;String, CourseTotals&gt; latestCurrent = Map.of();</span>
+
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (LocalDate date : currentDates) {</span>
+<span class="fc" id="L133">            Map&lt;String, CourseTotals&gt; snapshot =</span>
+<span class="fc" id="L134">                    readCourseTotals(currentDirectory, date);</span>
+
+<span class="fc" id="L136">            appendPoints(</span>
+                    coursePoints,
+<span class="fc" id="L138">                    current.getSemesterCode(),</span>
+                    date,
+                    &quot;Current&quot;,
+                    snapshot);
+
+<span class="fc" id="L143">            latestCurrent = snapshot;</span>
+<span class="fc" id="L144">        }</span>
+
+        /*
+         * Projection integration:
+         *
+         * Determine where the latest current snapshot falls in the current
+         * semester's enrollment period.
+         */
+<span class="fc" id="L152">        double targetFraction = currentPeriod.fractionElapsed(</span>
+<span class="fc" id="L153">                currentDates.get(currentDates.size() - 1));</span>
+
+<span class="fc" id="L155">        List&lt;Map&lt;String, NavigableMap&lt;Double, Double&gt;&gt;&gt; histories = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        int historyLimit = smoothingEnabled ? 4 : 1;</span>
+<span class="fc" id="L157">        for (int i = historicalDirectories.size() - 1;</span>
+<span class="fc bfc" id="L158" title="All 4 branches covered.">                i &gt;= 0 &amp;&amp; histories.size() &lt; historyLimit; i--) {</span>
+<span class="fc" id="L159">            histories.add(readHistoricalEnrollment(historicalDirectories.get(i)));</span>
+        }
+<span class="fc" id="L161">        Map&lt;String, Integer&gt; projections = new TreeMap&lt;&gt;();</span>
+
+<span class="fc" id="L163">        LocalDate projectionDate =</span>
+<span class="fc" id="L164">                currentPeriod.getAddDeadline();</span>
+
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        for (String course : coursePoints.keySet()) {</span>
+<span class="fc" id="L167">            CourseTotals totals = latestCurrent.getOrDefault(</span>
+                    course,
+                    new CourseTotals(0, 0));
+
+<span class="fc" id="L171">            List&lt;NavigableMap&lt;Double, Double&gt;&gt; courseHistory = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">            for (Map&lt;String, NavigableMap&lt;Double, Double&gt;&gt; history : histories) {</span>
+<span class="fc" id="L173">                NavigableMap&lt;Double, Double&gt; series = history.get(course);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">                if (series != null) {</span>
+<span class="fc" id="L175">                    courseHistory.add(series);</span>
+                }
+<span class="fc" id="L177">            }</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">            int projected = smoothingEnabled</span>
+<span class="fc" id="L179">                    ? smoothedEnrollment(totals.enrollment(), targetFraction, courseHistory)</span>
+<span class="fc" id="L180">                    : projectedEnrollment(totals.enrollment(), targetFraction,</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">                            courseHistory.isEmpty() ? null : courseHistory.get(0));</span>
+<span class="fc" id="L182">            projections.put(course, projected);</span>
+
+<span class="fc" id="L184">            coursePoints.get(course).add(new DataPoint(</span>
+<span class="fc" id="L185">                    current.getSemesterCode(),</span>
+                    projectionDate,
+                    &quot;Projected&quot;,
+                    projected,
+<span class="fc" id="L189">                    totals.capacity()));</span>
+<span class="fc" id="L190">        }</span>
+
+<span class="fc" id="L192">        Path absoluteOutput = outputPath.toAbsolutePath();</span>
+<span class="fc" id="L193">        Path parent = absoluteOutput.getParent();</span>
+
+<span class="fc" id="L195">        Path temporary = Files.createTempFile(</span>
+                parent,
+<span class="fc" id="L197">                absoluteOutput.getFileName().toString() + &quot;.&quot;,</span>
+                &quot;.tmp&quot;);
+
+        try {
+<span class="fc" id="L201">            writePackage(temporary, coursePoints);</span>
+
+            try {
+<span class="fc" id="L204">                Files.move(</span>
+                        temporary,
+                        absoluteOutput,
+                        StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+<span class="nc" id="L209">            } catch (java.nio.file.AtomicMoveNotSupportedException exception) {</span>
+<span class="nc" id="L210">                Files.move(</span>
+                        temporary,
+                        absoluteOutput,
+                        StandardCopyOption.REPLACE_EXISTING);
+<span class="fc" id="L214">            }</span>
+<span class="fc" id="L215">        } catch (IOException | RuntimeException failure) {</span>
+            try {
+<span class="fc" id="L217">                Files.deleteIfExists(temporary);</span>
+<span class="nc" id="L218">            } catch (IOException cleanupFailure) {</span>
+<span class="nc" id="L219">                failure.addSuppressed(cleanupFailure);</span>
+<span class="fc" id="L220">            }</span>
+
+<span class="fc" id="L222">            throw failure;</span>
+<span class="fc" id="L223">        }</span>
+<span class="fc" id="L224">        return projections;</span>
+    }
+
+    /**
+     * Reads a historical semester's enrollment for each course. Each
+     * enrollment is indexed by its position in the semester's enrollment
+     * period.
+     *
+     * @param directory historical semester directory
+     * @return historical enrollment series indexed by course
+     * @throws IOException if the semester data cannot be read
+     **/
+    private static Map&lt;String, NavigableMap&lt;Double, Double&gt;&gt;
+            readHistoricalEnrollment(Path directory) throws IOException {
+
+<span class="fc" id="L239">        SemesterDirectory semester =</span>
+                new SemesterDirectory(directory);
+
+<span class="fc" id="L242">        EnrollmentPeriod period =</span>
+<span class="fc" id="L243">                semester.readEnrollmentPeriod();</span>
+
+<span class="fc" id="L245">        Map&lt;String, NavigableMap&lt;Double, Double&gt;&gt; results =</span>
+                new TreeMap&lt;&gt;();
+
+        for (LocalDate date
+<span class="fc bfc" id="L249" title="All 2 branches covered.">                : semester.getUsableSnapshotDates(period)) {</span>
+
+<span class="fc" id="L251">            double fraction = period.fractionElapsed(date);</span>
+
+<span class="fc" id="L253">            Map&lt;String, CourseTotals&gt; snapshot =</span>
+<span class="fc" id="L254">                    readCourseTotals(directory, date);</span>
+
+            for (Map.Entry&lt;String, CourseTotals&gt; entry
+<span class="fc bfc" id="L257" title="All 2 branches covered.">                    : snapshot.entrySet()) {</span>
+
+<span class="fc" id="L259">                results.computeIfAbsent(</span>
+<span class="fc" id="L260">                        entry.getKey(),</span>
+<span class="fc" id="L261">                        ignored -&gt; new TreeMap&lt;&gt;())</span>
+<span class="fc" id="L262">                        .put(</span>
+<span class="fc" id="L263">                                fraction,</span>
+<span class="fc" id="L264">                                (double) entry.getValue().enrollment());</span>
+<span class="fc" id="L265">            }</span>
+<span class="fc" id="L266">        }</span>
+
+<span class="fc" id="L268">        return results;</span>
+    }
+
+    /**
+     * Calculates projected enrollment when historical snapshots cover both
+     * the current position and the add deadline.
+     *
+     * @param currentEnrollment current course enrollment
+     * @param targetFraction current position in the enrollment period
+     * @param historicalEnrollment historical enrollment series
+     * @return projected enrollment rounded to the nearest student
+     **/
+    private static int projectedEnrollment(
+            int currentEnrollment,
+            double targetFraction,
+            NavigableMap&lt;Double, Double&gt; historicalEnrollment) {
+
+        /*
+         * Retain current enrollment when this course has no historical data
+         * or when historical snapshots do not cover the required positions.
+         */
+<span class="fc bfc" id="L289" title="All 2 branches covered.">        if (historicalEnrollment == null</span>
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">                || historicalEnrollment.floorKey(targetFraction) == null</span>
+<span class="pc bpc" id="L291" title="1 of 2 branches missed.">                || historicalEnrollment.ceilingKey(targetFraction) == null</span>
+<span class="pc bpc" id="L292" title="1 of 2 branches missed.">                || historicalEnrollment.floorKey(1.0) == null</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">                || historicalEnrollment.ceilingKey(1.0) == null) {</span>
+<span class="fc" id="L294">            return currentEnrollment;</span>
+        }
+
+<span class="fc" id="L297">        double projection =</span>
+<span class="fc" id="L298">                EnrollmentProjection.projectEnrollment(</span>
+                        currentEnrollment,
+                        targetFraction,
+                        historicalEnrollment);
+
+<span class="fc" id="L303">        return (int) Math.round(projection);</span>
+    }
+
+    /**
+     * Projects from usable historical series in the selected four semesters.
+     *
+     * @param currentEnrollment current course enrollment
+     * @param targetFraction current enrollment-period fraction
+     * @param histories historical series, newest first
+     * @return rounded smoothed projection, or current enrollment without usable history
+     **/
+    private static int smoothedEnrollment(int currentEnrollment, double targetFraction,
+            List&lt;NavigableMap&lt;Double, Double&gt;&gt; histories) {
+<span class="fc" id="L316">        List&lt;NavigableMap&lt;Double, Double&gt;&gt; usable = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L317" title="All 2 branches covered.">        for (NavigableMap&lt;Double, Double&gt; history : histories) {</span>
+<span class="pc bpc" id="L318" title="1 of 2 branches missed.">            if (history.floorKey(targetFraction) != null</span>
+<span class="pc bpc" id="L319" title="1 of 2 branches missed.">                    &amp;&amp; history.ceilingKey(targetFraction) != null</span>
+<span class="pc bpc" id="L320" title="1 of 2 branches missed.">                    &amp;&amp; history.floorKey(1.0) != null</span>
+<span class="pc bpc" id="L321" title="1 of 2 branches missed.">                    &amp;&amp; history.ceilingKey(1.0) != null</span>
+<span class="pc bpc" id="L322" title="1 of 2 branches missed.">                    &amp;&amp; EnrollmentProjection.interpolateEnrollment(targetFraction, history) &gt; 0.0) {</span>
+<span class="fc" id="L323">                usable.add(history);</span>
+            }
+<span class="fc" id="L325">        }</span>
+<span class="fc" id="L326">        return (int) Math.round(EnrollmentProjection.projectSmoothedEnrollment(</span>
+                currentEnrollment, targetFraction, usable));
+    }
+
+    private static void appendSemester(
+            Map&lt;String, List&lt;DataPoint&gt;&gt; coursePoints,
+            Path directory,
+            String type) throws IOException {
+
+<span class="fc" id="L335">        SemesterDirectory semester =</span>
+                new SemesterDirectory(directory);
+
+<span class="fc" id="L338">        EnrollmentPeriod period =</span>
+<span class="fc" id="L339">                semester.readEnrollmentPeriod();</span>
+
+        for (LocalDate date
+<span class="fc bfc" id="L342" title="All 2 branches covered.">                : semester.getUsableSnapshotDates(period)) {</span>
+
+<span class="fc" id="L344">            appendPoints(</span>
+                    coursePoints,
+<span class="fc" id="L346">                    semester.getSemesterCode(),</span>
+                    date,
+                    type,
+<span class="fc" id="L349">                    readCourseTotals(directory, date));</span>
+<span class="fc" id="L350">        }</span>
+<span class="fc" id="L351">    }</span>
+
+    private static Map&lt;String, CourseTotals&gt; readCourseTotals(
+            Path semesterDirectory,
+            LocalDate date) throws IOException {
+
+<span class="fc" id="L357">        List&lt;Section&gt; sections = SnapshotReader.readSections(</span>
+<span class="fc" id="L358">                semesterDirectory.resolve(date + &quot;.csv&quot;));</span>
+
+<span class="fc" id="L360">        Map&lt;String, CourseTotals&gt; totals = new TreeMap&lt;&gt;();</span>
+
+        for (Offering offering
+<span class="fc bfc" id="L363" title="All 2 branches covered.">                : OfferingGroup.groupIntoOfferings(sections)) {</span>
+
+<span class="fc" id="L365">            String course =</span>
+<span class="fc" id="L366">                    offering.getCourse().getCourseName();</span>
+
+<span class="fc" id="L368">            CourseTotals offeringTotals = new CourseTotals(</span>
+<span class="fc" id="L369">                    offering.getEnrollment(),</span>
+<span class="fc" id="L370">                    offering.getCapacity());</span>
+
+<span class="fc" id="L372">            totals.merge(</span>
+                    course,
+                    offeringTotals,
+                    CourseTotals::plus);
+<span class="fc" id="L376">        }</span>
+
+<span class="fc" id="L378">        return totals;</span>
+    }
+
+    private static void appendPoints(
+            Map&lt;String, List&lt;DataPoint&gt;&gt; coursePoints,
+            String semester,
+            LocalDate date,
+            String type,
+            Map&lt;String, CourseTotals&gt; snapshot) {
+
+        for (Map.Entry&lt;String, CourseTotals&gt; entry
+<span class="fc bfc" id="L389" title="All 2 branches covered.">                : snapshot.entrySet()) {</span>
+
+<span class="fc" id="L391">            CourseTotals totals = entry.getValue();</span>
+
+<span class="fc" id="L393">            coursePoints.computeIfAbsent(</span>
+<span class="fc" id="L394">                    entry.getKey(),</span>
+<span class="fc" id="L395">                    ignored -&gt; new ArrayList&lt;&gt;())</span>
+<span class="fc" id="L396">                    .add(new DataPoint(</span>
+                            semester,
+                            date,
+                            type,
+<span class="fc" id="L400">                            totals.enrollment(),</span>
+<span class="fc" id="L401">                            totals.capacity()));</span>
+<span class="fc" id="L402">        }</span>
+<span class="fc" id="L403">    }</span>
+
+    private static void writePackage(
+            Path path,
+            Map&lt;String, List&lt;DataPoint&gt;&gt; coursePoints)
+            throws IOException {
+
+<span class="fc" id="L410">        List&lt;String&gt; courseNames =</span>
+<span class="fc" id="L411">                new ArrayList&lt;&gt;(coursePoints.keySet());</span>
+
+<span class="fc bfc" id="L413" title="All 2 branches covered.">        if (courseNames.isEmpty()) {</span>
+<span class="fc" id="L414">            courseNames.add(&quot;No courses&quot;);</span>
+<span class="fc" id="L415">            coursePoints.put(</span>
+                    &quot;No courses&quot;,
+                    new ArrayList&lt;&gt;());
+        }
+
+<span class="fc" id="L420">        List&lt;String&gt; sheetNames =</span>
+<span class="fc" id="L421">                createSheetNames(courseNames);</span>
+
+<span class="fc" id="L423">        try (OutputStream output = Files.newOutputStream(path);</span>
+<span class="fc" id="L424">             ZipOutputStream zip = new ZipOutputStream(</span>
+                     output,
+                     StandardCharsets.UTF_8)) {
+
+<span class="fc" id="L428">            writeEntry(</span>
+                    zip,
+                    &quot;[Content_Types].xml&quot;,
+<span class="fc" id="L431">                    contentTypes(sheetNames.size()));</span>
+
+<span class="fc" id="L433">            writeEntry(</span>
+                    zip,
+                    &quot;_rels/.rels&quot;,
+<span class="fc" id="L436">                    rootRelationships());</span>
+
+<span class="fc" id="L438">            writeEntry(</span>
+                    zip,
+                    &quot;xl/workbook.xml&quot;,
+<span class="fc" id="L441">                    workbookXml(sheetNames));</span>
+
+<span class="fc" id="L443">            writeEntry(</span>
+                    zip,
+                    &quot;xl/_rels/workbook.xml.rels&quot;,
+<span class="fc" id="L446">                    workbookRelationships(sheetNames.size()));</span>
+
+<span class="fc" id="L448">            for (int index = 0;</span>
+<span class="fc bfc" id="L449" title="All 2 branches covered.">                    index &lt; sheetNames.size();</span>
+<span class="fc" id="L450">                    index++) {</span>
+
+<span class="fc" id="L452">                String course = courseNames.get(index);</span>
+
+<span class="fc" id="L454">                writeEntry(</span>
+                        zip,
+                        &quot;xl/worksheets/sheet&quot;
+                                + (index + 1)
+                                + &quot;.xml&quot;,
+<span class="fc" id="L459">                        worksheetXml(coursePoints.get(course)));</span>
+            }
+        }
+<span class="fc" id="L462">    }</span>
+
+    private static List&lt;String&gt; createSheetNames(
+            List&lt;String&gt; courseNames) {
+
+<span class="fc" id="L467">        List&lt;String&gt; names = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L468">        Set&lt;String&gt; used = new HashSet&lt;&gt;();</span>
+
+<span class="fc bfc" id="L470" title="All 2 branches covered.">        for (String course : courseNames) {</span>
+<span class="fc" id="L471">            String base = course</span>
+<span class="fc" id="L472">                    .replaceAll(&quot;[\\\\/?*\\[\\]:]&quot;, &quot;_&quot;)</span>
+<span class="fc" id="L473">                    .replaceAll(&quot;^'+|'+$&quot;, &quot;&quot;);</span>
+
+<span class="pc bpc" id="L475" title="1 of 2 branches missed.">            if (base.isEmpty()) {</span>
+<span class="nc" id="L476">                base = &quot;Course&quot;;</span>
+            }
+
+<span class="fc" id="L479">            base = base.substring(</span>
+                    0,
+<span class="fc" id="L481">                    Math.min(31, base.length()));</span>
+
+<span class="fc" id="L483">            String name = base;</span>
+<span class="fc" id="L484">            int suffix = 2;</span>
+
+<span class="pc bpc" id="L486" title="1 of 2 branches missed.">            while (!used.add(name.toLowerCase(Locale.ROOT))) {</span>
+<span class="nc" id="L487">                String ending = &quot; (&quot; + suffix++ + &quot;)&quot;;</span>
+
+<span class="nc" id="L489">                name = base.substring(</span>
+                        0,
+<span class="nc" id="L491">                        Math.min(</span>
+<span class="nc" id="L492">                                base.length(),</span>
+<span class="nc" id="L493">                                31 - ending.length()))</span>
+                        + ending;
+<span class="nc" id="L495">            }</span>
+
+<span class="fc" id="L497">            names.add(name);</span>
+<span class="fc" id="L498">        }</span>
+
+<span class="fc" id="L500">        return names;</span>
+    }
+
+    private static String contentTypes(int sheetCount) {
+<span class="fc" id="L504">        StringBuilder xml = new StringBuilder(</span>
+                &quot;&lt;?xml version=\&quot;1.0\&quot; encoding=\&quot;UTF-8\&quot; standalone=\&quot;yes\&quot;?&gt;&quot;
+                + &quot;&lt;Types xmlns=\&quot;http://schemas.openxmlformats.org/package/2006/content-types\&quot;&gt;&quot;
+                + &quot;&lt;Default Extension=\&quot;rels\&quot; ContentType=\&quot;application/vnd.openxmlformats-package.relationships+xml\&quot;/&gt;&quot;
+                + &quot;&lt;Default Extension=\&quot;xml\&quot; ContentType=\&quot;application/xml\&quot;/&gt;&quot;
+                + &quot;&lt;Override PartName=\&quot;/xl/workbook.xml\&quot; ContentType=\&quot;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\&quot;/&gt;&quot;);
+
+<span class="fc bfc" id="L511" title="All 2 branches covered.">        for (int index = 1; index &lt;= sheetCount; index++) {</span>
+<span class="fc" id="L512">            xml.append(&quot;&lt;Override PartName=\&quot;/xl/worksheets/sheet&quot;)</span>
+<span class="fc" id="L513">                    .append(index)</span>
+<span class="fc" id="L514">                    .append(&quot;.xml\&quot; ContentType=\&quot;application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\&quot;/&gt;&quot;);</span>
+        }
+
+<span class="fc" id="L517">        return xml.append(&quot;&lt;/Types&gt;&quot;).toString();</span>
+    }
+
+    private static String rootRelationships() {
+<span class="fc" id="L521">        return &quot;&lt;?xml version=\&quot;1.0\&quot; encoding=\&quot;UTF-8\&quot; standalone=\&quot;yes\&quot;?&gt;&quot;</span>
+                + &quot;&lt;Relationships xmlns=\&quot;http://schemas.openxmlformats.org/package/2006/relationships\&quot;&gt;&quot;
+                + &quot;&lt;Relationship Id=\&quot;rId1\&quot; Type=\&quot;http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\&quot; Target=\&quot;xl/workbook.xml\&quot;/&gt;&quot;
+                + &quot;&lt;/Relationships&gt;&quot;;
+    }
+
+    private static String workbookXml(List&lt;String&gt; sheetNames) {
+<span class="fc" id="L528">        StringBuilder xml = new StringBuilder(</span>
+                &quot;&lt;?xml version=\&quot;1.0\&quot; encoding=\&quot;UTF-8\&quot; standalone=\&quot;yes\&quot;?&gt;&quot;
+                + &quot;&lt;workbook xmlns=\&quot;http://schemas.openxmlformats.org/spreadsheetml/2006/main\&quot; &quot;
+                + &quot;xmlns:r=\&quot;http://schemas.openxmlformats.org/officeDocument/2006/relationships\&quot;&gt;&lt;sheets&gt;&quot;);
+
+<span class="fc bfc" id="L533" title="All 2 branches covered.">        for (int index = 0; index &lt; sheetNames.size(); index++) {</span>
+<span class="fc" id="L534">            xml.append(&quot;&lt;sheet name=\&quot;&quot;)</span>
+<span class="fc" id="L535">                    .append(escapeXml(sheetNames.get(index)))</span>
+<span class="fc" id="L536">                    .append(&quot;\&quot; sheetId=\&quot;&quot;)</span>
+<span class="fc" id="L537">                    .append(index + 1)</span>
+<span class="fc" id="L538">                    .append(&quot;\&quot; r:id=\&quot;rId&quot;)</span>
+<span class="fc" id="L539">                    .append(index + 1)</span>
+<span class="fc" id="L540">                    .append(&quot;\&quot;/&gt;&quot;);</span>
+        }
+
+<span class="fc" id="L543">        return xml.append(&quot;&lt;/sheets&gt;&lt;/workbook&gt;&quot;).toString();</span>
+    }
+
+    private static String workbookRelationships(int sheetCount) {
+<span class="fc" id="L547">        StringBuilder xml = new StringBuilder(</span>
+                &quot;&lt;?xml version=\&quot;1.0\&quot; encoding=\&quot;UTF-8\&quot; standalone=\&quot;yes\&quot;?&gt;&quot;
+                + &quot;&lt;Relationships xmlns=\&quot;http://schemas.openxmlformats.org/package/2006/relationships\&quot;&gt;&quot;);
+
+<span class="fc bfc" id="L551" title="All 2 branches covered.">        for (int index = 1; index &lt;= sheetCount; index++) {</span>
+<span class="fc" id="L552">            xml.append(&quot;&lt;Relationship Id=\&quot;rId&quot;)</span>
+<span class="fc" id="L553">                    .append(index)</span>
+<span class="fc" id="L554">                    .append(&quot;\&quot; Type=\&quot;http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\&quot; Target=\&quot;worksheets/sheet&quot;)</span>
+<span class="fc" id="L555">                    .append(index)</span>
+<span class="fc" id="L556">                    .append(&quot;.xml\&quot;/&gt;&quot;);</span>
+        }
+
+<span class="fc" id="L559">        return xml.append(&quot;&lt;/Relationships&gt;&quot;).toString();</span>
+    }
+
+    private static String worksheetXml(List&lt;DataPoint&gt; points) {
+<span class="fc" id="L563">        StringBuilder xml = new StringBuilder(</span>
+                &quot;&lt;?xml version=\&quot;1.0\&quot; encoding=\&quot;UTF-8\&quot; standalone=\&quot;yes\&quot;?&gt;&quot;
+                + &quot;&lt;worksheet xmlns=\&quot;http://schemas.openxmlformats.org/spreadsheetml/2006/main\&quot;&gt;&lt;sheetData&gt;&quot;);
+
+<span class="fc" id="L567">        xml.append(&quot;&lt;row r=\&quot;1\&quot;&gt;&quot;);</span>
+
+<span class="fc" id="L569">        for (int column = 0;</span>
+<span class="fc bfc" id="L570" title="All 2 branches covered.">                column &lt; HEADERS.length;</span>
+<span class="fc" id="L571">                column++) {</span>
+
+<span class="fc" id="L573">            appendStringCell(</span>
+                    xml,
+<span class="fc" id="L575">                    columnName(column) + &quot;1&quot;,</span>
+                    HEADERS[column]);
+        }
+
+<span class="fc" id="L579">        xml.append(&quot;&lt;/row&gt;&quot;);</span>
+
+<span class="fc" id="L581">        int row = 2;</span>
+
+<span class="fc bfc" id="L583" title="All 2 branches covered.">        for (DataPoint point : points) {</span>
+<span class="fc" id="L584">            xml.append(&quot;&lt;row r=\&quot;&quot;)</span>
+<span class="fc" id="L585">                    .append(row)</span>
+<span class="fc" id="L586">                    .append(&quot;\&quot;&gt;&quot;);</span>
+
+<span class="fc" id="L588">            appendStringCell(</span>
+                    xml,
+                    &quot;A&quot; + row,
+<span class="fc" id="L591">                    point.semester());</span>
+
+<span class="fc" id="L593">            appendStringCell(</span>
+                    xml,
+                    &quot;B&quot; + row,
+<span class="fc" id="L596">                    point.date().toString());</span>
+
+<span class="fc" id="L598">            appendStringCell(</span>
+                    xml,
+                    &quot;C&quot; + row,
+<span class="fc" id="L601">                    point.type());</span>
+
+<span class="fc" id="L603">            appendNumberCell(</span>
+                    xml,
+                    &quot;D&quot; + row,
+<span class="fc" id="L606">                    point.enrollment());</span>
+
+<span class="fc" id="L608">            appendNumberCell(</span>
+                    xml,
+                    &quot;E&quot; + row,
+<span class="fc" id="L611">                    point.capacity());</span>
+
+<span class="fc" id="L613">            xml.append(&quot;&lt;/row&gt;&quot;);</span>
+<span class="fc" id="L614">            row++;</span>
+<span class="fc" id="L615">        }</span>
+
+<span class="fc" id="L617">        return xml.append(&quot;&lt;/sheetData&gt;&lt;/worksheet&gt;&quot;)</span>
+<span class="fc" id="L618">                .toString();</span>
+    }
+
+    private static String columnName(int zeroBasedColumn) {
+<span class="fc" id="L622">        return String.valueOf(</span>
+                (char) ('A' + zeroBasedColumn));
+    }
+
+    private static void appendStringCell(
+            StringBuilder xml,
+            String reference,
+            String value) {
+
+<span class="fc" id="L631">        xml.append(&quot;&lt;c r=\&quot;&quot;)</span>
+<span class="fc" id="L632">                .append(reference)</span>
+<span class="fc" id="L633">                .append(&quot;\&quot; t=\&quot;inlineStr\&quot;&gt;&lt;is&gt;&quot;</span>
+                        + &quot;&lt;t xml:space=\&quot;preserve\&quot;&gt;&quot;)
+<span class="fc" id="L635">                .append(escapeXml(value))</span>
+<span class="fc" id="L636">                .append(&quot;&lt;/t&gt;&lt;/is&gt;&lt;/c&gt;&quot;);</span>
+<span class="fc" id="L637">    }</span>
+
+    private static void appendNumberCell(
+            StringBuilder xml,
+            String reference,
+            int value) {
+
+<span class="fc" id="L644">        xml.append(&quot;&lt;c r=\&quot;&quot;)</span>
+<span class="fc" id="L645">                .append(reference)</span>
+<span class="fc" id="L646">                .append(&quot;\&quot;&gt;&lt;v&gt;&quot;)</span>
+<span class="fc" id="L647">                .append(value)</span>
+<span class="fc" id="L648">                .append(&quot;&lt;/v&gt;&lt;/c&gt;&quot;);</span>
+<span class="fc" id="L649">    }</span>
+
+    private static String escapeXml(String value) {
+<span class="fc" id="L652">        return value</span>
+<span class="fc" id="L653">                .replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;)</span>
+<span class="fc" id="L654">                .replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;)</span>
+<span class="fc" id="L655">                .replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;)</span>
+<span class="fc" id="L656">                .replace(&quot;\&quot;&quot;, &quot;&amp;quot;&quot;)</span>
+<span class="fc" id="L657">                .replace(&quot;'&quot;, &quot;&amp;apos;&quot;);</span>
+    }
+
+    private static void writeEntry(
+            ZipOutputStream zip,
+            String name,
+            String content) throws IOException {
+
+<span class="fc" id="L665">        zip.putNextEntry(new ZipEntry(name));</span>
+
+<span class="fc" id="L667">        zip.write(</span>
+<span class="fc" id="L668">                content.getBytes(StandardCharsets.UTF_8));</span>
+
+<span class="fc" id="L670">        zip.closeEntry();</span>
+<span class="fc" id="L671">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
