@@ -57,6 +57,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#format(java.util.List)" tabindex="0">format(List)</a></li>
+<li><a href="#format(java.util.List,java.util.Map)" tabindex="0">format(List, Map)</a></li>
 </ol>
 </li>
 </ol>
@@ -96,6 +97,12 @@ one line per course, sorted by course name, in left-justified columns.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Formats the report lines for a set of offerings.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#format(java.util.List,java.util.Map)" class="member-name-link">format</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../input/Offering.html" title="class in edu.odu.cs.cs350.input">Offering</a>&gt;&nbsp;offerings,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&gt;&nbsp;projections)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Formats the summary using the same projections as the workbook.</div>
+</div>
 </div>
 </div>
 </div>
@@ -124,6 +131,23 @@ one line per course, sorted by course name, in left-justified columns.</div>
 <dd><code>offerings</code> - the offerings for the current semester</dd>
 <dt>Returns:</dt>
 <dd>the column header line, then one line per course sorted by name</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="format(java.util.List,java.util.Map)">
+<h3>format</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">format</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../input/Offering.html" title="class in edu.odu.cs.cs350.input">Offering</a>&gt;&nbsp;offerings,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a>&gt;&nbsp;projections)</span></div>
+<div class="block">Formats the summary using the same projections as the workbook.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>offerings</code> - current semester offerings</dd>
+<dd><code>projections</code> - projected enrollment by course</dd>
+<dt>Returns:</dt>
+<dd>formatted summary lines</dd>
 </dl>
 </div>
 </section>

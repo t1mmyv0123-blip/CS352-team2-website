@@ -9,13 +9,13 @@ import java.util.regex.Pattern;
 
 /**
  * The program's command-line parameters, in the order
- * {@code &lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD]}.
+ * {@code &lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD][--smooth]}.
  **/
 public final class CommandLineArguments {
 
     /** Usage message shown when the parameters are wrong. **/
     public static final String USAGE = &quot;Usage: java -jar EnrollmentProjection.jar &quot;
-            + &quot;&lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD]&quot;;
+            + &quot;&lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD] [--smooth]&quot;;
 
     /** A date written as YYYY-MM-DD. **/
 <span class="fc" id="L21">    private static final Pattern DATE = Pattern.compile(&quot;\\d{4}-\\d{2}-\\d{2}&quot;);</span>
@@ -34,15 +34,17 @@ public final class CommandLineArguments {
 
     /** Last date of current-semester data to examine, if one was given. **/
     private final LocalDate cutoffDate;
+    /** Whether smoothed projections are enabled. **/
+    private final boolean smoothingEnabled;
+   private CommandLineArguments(List&lt;Path&gt; historicalDirectories, Path currentDirectory,
+<span class="fc" id="L40">        Path outputPath, LocalDate cutoffDate, boolean smoothingEnabled) {</span>
+<span class="fc" id="L41">        this.historicalDirectories = List.copyOf(historicalDirectories);</span>
+<span class="fc" id="L42">        this.currentDirectory = currentDirectory;</span>
+<span class="fc" id="L43">        this.outputPath = outputPath;</span>
+<span class="fc" id="L44">        this.cutoffDate = cutoffDate;</span>
+<span class="fc" id="L45">        this.smoothingEnabled = smoothingEnabled;</span>
 
-    private CommandLineArguments(List&lt;Path&gt; historicalDirectories, Path currentDirectory,
-<span class="fc" id="L39">            Path outputPath, LocalDate cutoffDate) {</span>
-<span class="fc" id="L40">        this.historicalDirectories = List.copyOf(historicalDirectories);</span>
-<span class="fc" id="L41">        this.currentDirectory = currentDirectory;</span>
-<span class="fc" id="L42">        this.outputPath = outputPath;</span>
-<span class="fc" id="L43">        this.cutoffDate = cutoffDate;</span>
-<span class="fc" id="L44">    }</span>
-
+<span class="fc" id="L47">    }   </span>
     /**
      * Parses the program's command-line parameters.
      *
@@ -51,18 +53,20 @@ public final class CommandLineArguments {
      * @throws IllegalArgumentException if there are too few parameters
      **/
     public static CommandLineArguments parse(String[] parameters) {
-<span class="fc" id="L54">        List&lt;String&gt; remaining = new ArrayList&lt;&gt;(List.of(parameters));</span>
-<span class="fc" id="L55">        LocalDate cutoff = null;</span>
-<span class="fc bfc" id="L56" title="All 4 branches covered.">        if (!remaining.isEmpty() &amp;&amp; DATE.matcher(remaining.get(remaining.size() - 1)).matches()) {</span>
-<span class="fc" id="L57">            cutoff = LocalDate.parse(remaining.remove(remaining.size() - 1));</span>
+<span class="fc" id="L56">        List&lt;String&gt; remaining = new ArrayList&lt;&gt;(List.of(parameters));</span>
+<span class="fc" id="L57">        boolean smoothingEnabled = remaining.remove(&quot;--smooth&quot;);</span>
+<span class="fc" id="L58">        LocalDate cutoff = null;</span>
+<span class="fc bfc" id="L59" title="All 4 branches covered.">        if (!remaining.isEmpty() &amp;&amp; DATE.matcher(remaining.get(remaining.size() - 1)).matches()) {</span>
+<span class="fc" id="L60">            cutoff = LocalDate.parse(remaining.remove(remaining.size() - 1));</span>
         }
-<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (remaining.size() &lt; MIN_PARAMETERS) {</span>
-<span class="fc" id="L60">            throw new IllegalArgumentException(USAGE);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (remaining.size() &lt; MIN_PARAMETERS) {</span>
+<span class="fc" id="L63">            throw new IllegalArgumentException(USAGE);</span>
         }
-<span class="fc" id="L62">        Path output = Path.of(remaining.remove(remaining.size() - 1));</span>
-<span class="fc" id="L63">        Path current = Path.of(remaining.remove(remaining.size() - 1));</span>
-<span class="fc" id="L64">        List&lt;Path&gt; historical = remaining.stream().map(Path::of).toList();</span>
-<span class="fc" id="L65">        return new CommandLineArguments(historical, current, output, cutoff);</span>
+<span class="fc" id="L65">        Path output = Path.of(remaining.remove(remaining.size() - 1));</span>
+<span class="fc" id="L66">        Path current = Path.of(remaining.remove(remaining.size() - 1));</span>
+<span class="fc" id="L67">        List&lt;Path&gt; historical = remaining.stream().map(Path::of).toList();</span>
+<span class="fc" id="L68">        return new CommandLineArguments(historical, current, output,</span>
+        cutoff, smoothingEnabled);
     }
 
     /**
@@ -71,7 +75,7 @@ public final class CommandLineArguments {
      * @return the historical semester directories, in the order given
      **/
     public List&lt;Path&gt; getHistoricalDirectories() {
-<span class="fc" id="L74">        return historicalDirectories;</span>
+<span class="fc" id="L78">        return historicalDirectories;</span>
     }
 
     /**
@@ -80,7 +84,7 @@ public final class CommandLineArguments {
      * @return the current semester directory
      **/
     public Path getCurrentDirectory() {
-<span class="fc" id="L83">        return currentDirectory;</span>
+<span class="fc" id="L87">        return currentDirectory;</span>
     }
 
     /**
@@ -89,7 +93,7 @@ public final class CommandLineArguments {
      * @return the output path
      **/
     public Path getOutputPath() {
-<span class="fc" id="L92">        return outputPath;</span>
+<span class="fc" id="L96">        return outputPath;</span>
     }
 
     /**
@@ -98,7 +102,15 @@ public final class CommandLineArguments {
      * @return the cutoff date, or empty if none was given
      **/
     public Optional&lt;LocalDate&gt; getCutoffDate() {
-<span class="fc" id="L101">        return Optional.ofNullable(cutoffDate);</span>
+<span class="fc" id="L105">        return Optional.ofNullable(cutoffDate);</span>
+    }
+        /**
+     * Indicates whether smoothed projections are enabled.
+     *
+     * @return true if smoothing is enabled
+     **/
+    public boolean isSmoothingEnabled() {
+<span class="fc" id="L113">        return smoothingEnabled;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

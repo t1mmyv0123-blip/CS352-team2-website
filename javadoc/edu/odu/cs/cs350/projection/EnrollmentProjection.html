@@ -60,6 +60,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#interpolateEnrollment(double,java.util.NavigableMap)" tabindex="0">interpolateEnrollment(double, NavigableMap)</a></li>
 <li><a href="#projectEnrollment(double,double,double)" tabindex="0">projectEnrollment(double, double, double)</a></li>
 <li><a href="#projectEnrollment(double,double,java.util.NavigableMap)" tabindex="0">projectEnrollment(double, double, NavigableMap)</a></li>
+<li><a href="#projectSmoothedEnrollment(double,double,java.util.List)" tabindex="0">projectSmoothedEnrollment(double, double, List)</a></li>
 </ol>
 </li>
 </ol>
@@ -125,6 +126,14 @@ current enrollment and a historical semester's enrollment pattern.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Projects final current-semester enrollment from a series of historical
 enrollment snapshots.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#projectSmoothedEnrollment(double,double,java.util.List)" class="member-name-link">projectSmoothedEnrollment</a><wbr>(double&nbsp;currentEnrollment,
+ double&nbsp;targetFraction,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/NavigableMap.html" title="class or interface in java.util" class="external-link">NavigableMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html" title="class or interface in java.lang" class="external-link">Double</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html" title="class or interface in java.lang" class="external-link">Double</a>&gt;&gt;&nbsp;historicalSemesters)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Projects enrollment using the average enrollment ratio
+of up to four recent historical semesters.</div>
 </div>
 </div>
 </div>
@@ -240,6 +249,26 @@ enrollment snapshots.</div>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the historical data does not cover
         the target position or the add deadline</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="projectSmoothedEnrollment(double,double,java.util.List)">
+<h3>projectSmoothedEnrollment</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">projectSmoothedEnrollment</span><wbr><span class="parameters">(double&nbsp;currentEnrollment,
+ double&nbsp;targetFraction,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/NavigableMap.html" title="class or interface in java.util" class="external-link">NavigableMap</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html" title="class or interface in java.lang" class="external-link">Double</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html" title="class or interface in java.lang" class="external-link">Double</a>&gt;&gt;&nbsp;historicalSemesters)</span></div>
+<div class="block">Projects enrollment using the average enrollment ratio
+of up to four recent historical semesters.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>currentEnrollment</code> - current course enrollment</dd>
+<dd><code>targetFraction</code> - current position in the enrollment period</dd>
+<dd><code>historicalSemesters</code> - historical data, newest first</dd>
+<dt>Returns:</dt>
+<dd>smoothed projected enrollment</dd>
 </dl>
 </div>
 </section>

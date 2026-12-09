@@ -67,6 +67,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#getCurrentDirectory()" tabindex="0">getCurrentDirectory()</a></li>
 <li><a href="#getOutputPath()" tabindex="0">getOutputPath()</a></li>
 <li><a href="#getCutoffDate()" tabindex="0">getCutoffDate()</a></li>
+<li><a href="#isSmoothingEnabled()" tabindex="0">isSmoothingEnabled()</a></li>
 </ol>
 </li>
 </ol>
@@ -85,7 +86,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">CommandLineArguments</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">The program's command-line parameters, in the order
-<code>&lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD]</code>.</div>
+<code>&lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD][--smooth]</code>.</div>
 </div>
 </section>
 <section class="summary">
@@ -138,9 +139,14 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the path where the detailed projection report will be written.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CommandLineArguments.html" title="class in edu.odu.cs.cs350.input">CommandLineArguments</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#parse(java.lang.String%5B%5D)" class="member-name-link">parse</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;parameters)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isSmoothingEnabled()" class="member-name-link">isSmoothingEnabled</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Indicates whether smoothed projections are enabled.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CommandLineArguments.html" title="class in edu.odu.cs.cs350.input">CommandLineArguments</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#parse(java.lang.String%5B%5D)" class="member-name-link">parse</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;parameters)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Parses the program's command-line parameters.</div>
 </div>
 </div>
@@ -250,6 +256,19 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the cutoff date, or empty if none was given</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isSmoothingEnabled()">
+<h3>isSmoothingEnabled</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isSmoothingEnabled</span>()</div>
+<div class="block">Indicates whether smoothed projections are enabled.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true if smoothing is enabled</dd>
 </dl>
 </div>
 </section>

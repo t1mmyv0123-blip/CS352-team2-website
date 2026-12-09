@@ -66,7 +66,7 @@ loadScripts(document, 'script');</script>
 <dt><a href="edu/odu/cs/cs350/input/CommandLineArguments.html" class="type-name-link" title="class in edu.odu.cs.cs350.input">CommandLineArguments</a> - Class in <a href="edu/odu/cs/cs350/input/package-summary.html">edu.odu.cs.cs350.input</a></dt>
 <dd>
 <div class="block">The program's command-line parameters, in the order
-<code>&lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD]</code>.</div>
+<code>&lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD][--smooth]</code>.</div>
 </dd>
 <dt><a href="edu/odu/cs/cs350/input/Course.html" class="type-name-link" title="class in edu.odu.cs.cs350.input">Course</a> - Class in <a href="edu/odu/cs/cs350/input/package-summary.html">edu.odu.cs.cs350.input</a></dt>
 <dd>
@@ -115,6 +115,10 @@ pre-registration to the add deadline.</div>
 <dt><a href="edu/odu/cs/cs350/report/SummaryReport.html#format(java.util.List)" class="member-name-link">format(List)</a> - Static method in class edu.odu.cs.cs350.report.<a href="edu/odu/cs/cs350/report/SummaryReport.html" title="class in edu.odu.cs.cs350.report">SummaryReport</a></dt>
 <dd>
 <div class="block">Formats the report lines for a set of offerings.</div>
+</dd>
+<dt><a href="edu/odu/cs/cs350/report/SummaryReport.html#format(java.util.List,java.util.Map)" class="member-name-link">format(List, Map)</a> - Static method in class edu.odu.cs.cs350.report.<a href="edu/odu/cs/cs350/report/SummaryReport.html" title="class in edu.odu.cs.cs350.report">SummaryReport</a></dt>
+<dd>
+<div class="block">Formats the summary using the same projections as the workbook.</div>
 </dd>
 <dt><a href="edu/odu/cs/cs350/projection/EnrollmentPeriod.html#fractionElapsed(java.time.LocalDate)" class="member-name-link">fractionElapsed(LocalDate)</a> - Method in class edu.odu.cs.cs350.projection.<a href="edu/odu/cs/cs350/projection/EnrollmentPeriod.html" title="class in edu.odu.cs.cs350.projection">EnrollmentPeriod</a></dt>
 <dd>
@@ -237,13 +241,17 @@ enrollment snapshots using linear interpolation.</div>
 <div class="block">Estimates historical enrollment at a target position from a series of
 snapshots, interpolating between the two snapshots around the target.</div>
 </dd>
+<dt><a href="edu/odu/cs/cs350/input/CommandLineArguments.html#isSmoothingEnabled()" class="member-name-link">isSmoothingEnabled()</a> - Method in class edu.odu.cs.cs350.input.<a href="edu/odu/cs/cs350/input/CommandLineArguments.html" title="class in edu.odu.cs.cs350.input">CommandLineArguments</a></dt>
+<dd>
+<div class="block">Indicates whether smoothed projections are enabled.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:M">M</h2>
 <dl class="index">
 <dt><a href="edu/odu/cs/cs350/Main.html#main(java.lang.String%5B%5D)" class="member-name-link">main(String[])</a> - Static method in class edu.odu.cs.cs350.<a href="edu/odu/cs/cs350/Main.html" title="class in edu.odu.cs.cs350">Main</a></dt>
 <dd>
 <div class="block">Runs the program with parameters
-<code>&lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD]</code>.</div>
+<code>&lt;historical dirs...&gt; &lt;current dir&gt; &lt;output.xlsx&gt; [YYYY-MM-DD] [--smooth]</code>.</div>
 </dd>
 <dt><a href="edu/odu/cs/cs350/Main.html" class="type-name-link" title="class in edu.odu.cs.cs350">Main</a> - Class in <a href="edu/odu/cs/cs350/package-summary.html">edu.odu.cs.cs350</a></dt>
 <dd>
@@ -295,6 +303,11 @@ current enrollment and a historical semester's enrollment pattern.</div>
 <dd>
 <div class="block">Projects final current-semester enrollment from a series of historical
 enrollment snapshots.</div>
+</dd>
+<dt><a href="edu/odu/cs/cs350/projection/EnrollmentProjection.html#projectSmoothedEnrollment(double,double,java.util.List)" class="member-name-link">projectSmoothedEnrollment(double, double, List)</a> - Static method in class edu.odu.cs.cs350.projection.<a href="edu/odu/cs/cs350/projection/EnrollmentProjection.html" title="class in edu.odu.cs.cs350.projection">EnrollmentProjection</a></dt>
+<dd>
+<div class="block">Projects enrollment using the average enrollment ratio
+of up to four recent historical semesters.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:R">R</h2>
@@ -369,6 +382,15 @@ deadline.</div>
 <dt><a href="edu/odu/cs/cs350/report/CourseWorkbook.html#write(java.nio.file.Path,java.util.List,java.nio.file.Path)" class="member-name-link">write(Path, List, Path)</a> - Static method in class edu.odu.cs.cs350.report.<a href="edu/odu/cs/cs350/report/CourseWorkbook.html" title="class in edu.odu.cs.cs350.report">CourseWorkbook</a></dt>
 <dd>
 <div class="block">Writes the workbook to the requested path.</div>
+</dd>
+<dt><a href="edu/odu/cs/cs350/report/CourseWorkbook.html#write(java.nio.file.Path,java.util.List,java.nio.file.Path,java.util.Optional)" class="member-name-link">write(Path, List, Path, Optional)</a> - Static method in class edu.odu.cs.cs350.report.<a href="edu/odu/cs/cs350/report/CourseWorkbook.html" title="class in edu.odu.cs.cs350.report">CourseWorkbook</a></dt>
+<dd>
+<div class="block">Writes the workbook to the requested path, ignoring current-semester
+snapshots after the optional cutoff date.</div>
+</dd>
+<dt><a href="edu/odu/cs/cs350/report/CourseWorkbook.html#write(java.nio.file.Path,java.util.List,java.nio.file.Path,java.util.Optional,boolean)" class="member-name-link">write(Path, List, Path, Optional, boolean)</a> - Static method in class edu.odu.cs.cs350.report.<a href="edu/odu/cs/cs350/report/CourseWorkbook.html" title="class in edu.odu.cs.cs350.report">CourseWorkbook</a></dt>
+<dd>
+<div class="block">Writes the workbook and returns the projected enrollment by course.</div>
 </dd>
 </dl>
 <a href="#I:A">A</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a></main>

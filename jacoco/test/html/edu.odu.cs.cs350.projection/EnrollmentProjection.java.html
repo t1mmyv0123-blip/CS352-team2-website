@@ -150,5 +150,40 @@ public final class EnrollmentProjection {
                 historicalAtTarget,
                 historicalAtDeadline);
     }
+
+/**
+     * Projects enrollment using the average enrollment ratio
+     * of up to four recent historical semesters.
+     *
+     * @param currentEnrollment current course enrollment
+     * @param targetFraction current position in the enrollment period
+     * @param historicalSemesters historical data, newest first
+     * @return smoothed projected enrollment
+     */
+    public static double projectSmoothedEnrollment(
+            double currentEnrollment,
+            double targetFraction,
+            java.util.List&lt;NavigableMap&lt;Double, Double&gt;&gt; historicalSemesters) {
+
+<span class="fc" id="L168">        double totalRatio = 0.0;</span>
+<span class="fc" id="L169">        int count = 0;</span>
+
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (int i = 0; i &lt; Math.min(4, historicalSemesters.size()); i++) {</span>
+<span class="fc" id="L172">            NavigableMap&lt;Double, Double&gt; history =</span>
+<span class="fc" id="L173">                    historicalSemesters.get(i);</span>
+
+<span class="fc" id="L175">            double ratio = projectEnrollment(</span>
+                    1.0, targetFraction, history);
+
+<span class="fc" id="L178">            totalRatio += ratio;</span>
+<span class="fc" id="L179">            count++;</span>
+        }
+
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        if (count == 0) {</span>
+<span class="fc" id="L183">            return currentEnrollment;</span>
+        }
+
+<span class="fc" id="L186">        return currentEnrollment * totalRatio / count;</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
